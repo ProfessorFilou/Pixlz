@@ -6,35 +6,39 @@
 <title>Pixlz – Pixel Art Studio</title>
 <style>
   :root {
-    --bg-0: #0a0a0f;
-    --bg-1: #12121a;
-    --bg-2: #1a1a24;
-    --bg-3: #23232f;
-    --surface: rgba(255,255,255,0.04);
-    --surface-hover: rgba(255,255,255,0.08);
-    --border: rgba(255,255,255,0.08);
-    --border-strong: rgba(255,255,255,0.14);
-    --text: #f5f5f7;
-    --text-dim: #a0a0b0;
-    --text-faint: #6b6b7a;
-    --accent: #ff3d8b;
-    --accent-2: #8b5cf6;
-    --accent-3: #06b6d4;
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --grad: linear-gradient(135deg, #ff3d8b 0%, #8b5cf6 50%, #06b6d4 100%);
-    --grad-soft: linear-gradient(135deg, rgba(255,61,139,0.15), rgba(139,92,246,0.15));
-    --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
-    --shadow-md: 0 8px 24px rgba(0,0,0,0.4);
-    --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
-    --shadow-glow: 0 0 30px rgba(139,92,246,0.3);
+    --bg: #f8f9fa;
+    --surface: #ffffff;
+    --surface-hover: #f1f3f5;
+    --surface-active: #e9ecef;
+    --border: #e9ecef;
+    --border-strong: #dee2e6;
+    --text: #212529;
+    --text-secondary: #6c757d;
+    --text-tertiary: #adb5bd;
+    --accent: #8b5cf6;
+    --accent-light: #a78bfa;
+    --accent-dark: #7c3aed;
+    --pink: #ec4899;
+    --blue: #06b6d4;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --grad-accent: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+    --grad-blue: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
+    --grad-pink: linear-gradient(135deg, #ec4899 0%, #f59e0b 100%);
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --shadow-xl: 0 16px 48px rgba(0,0,0,0.16);
+    --radius-xs: 6px;
     --radius-sm: 8px;
     --radius: 12px;
     --radius-lg: 16px;
-    --radius-xl: 24px;
+    --radius-xl: 20px;
     --ease: cubic-bezier(0.4, 0, 0.2, 1);
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,17 +51,16 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     color: var(--text);
-    background: var(--bg-0);
+    background: var(--bg);
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
     user-select: none;
   }
 
-  /* ============ LAYOUT ============ */
   .app {
     display: grid;
     grid-template-rows: 56px 1fr 32px;
-    grid-template-columns: 64px 280px 1fr 300px;
+    grid-template-columns: 64px 260px 1fr 280px;
     grid-template-areas:
       "header header header header"
       "sidebar left canvas right"
@@ -65,13 +68,13 @@
     height: 100vh;
   }
 
-  /* ============ HEADER ============ */
+  /* HEADER */
   .header {
     grid-area: header;
     display: flex;
     align-items: center;
     padding: 0 20px;
-    background: var(--bg-1);
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
     gap: 16px;
     z-index: 10;
@@ -87,27 +90,20 @@
   }
   .logo-mark {
     width: 32px; height: 32px;
-    border-radius: 10px;
-    background: var(--grad);
+    border-radius: var(--radius-sm);
+    background: var(--grad-accent);
     display: grid;
     place-items: center;
-    box-shadow: var(--shadow-glow);
+    box-shadow: 0 2px 8px rgba(139,92,246,0.3);
     position: relative;
     overflow: hidden;
+    transition: transform 0.3s var(--ease-spring);
   }
-  .logo-mark::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.3), transparent 60%);
-    animation: shine 3s infinite;
-  }
-  @keyframes shine {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
+  .logo-mark:hover {
+    transform: scale(1.05) rotate(-5deg);
   }
   .logo-text {
-    background: var(--grad);
+    background: var(--grad-accent);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -115,7 +111,7 @@
 
   .header-divider {
     width: 1px; height: 24px;
-    background: var(--border-strong);
+    background: var(--border);
   }
 
   .menu-bar {
@@ -127,9 +123,9 @@
     border-radius: var(--radius-sm);
     cursor: pointer;
     font-size: 13px;
-    color: var(--text-dim);
+    font-weight: 500;
+    color: var(--text-secondary);
     transition: all 0.2s var(--ease);
-    position: relative;
   }
   .menu-item:hover {
     background: var(--surface-hover);
@@ -144,15 +140,16 @@
     gap: 8px;
     padding: 6px 12px;
     border-radius: var(--radius-sm);
-    background: var(--surface);
+    background: var(--surface-hover);
     font-size: 13px;
-    color: var(--text-dim);
+    color: var(--text-secondary);
   }
   .file-name input {
     background: transparent;
     border: none;
     color: var(--text);
     font-size: 13px;
+    font-weight: 500;
     outline: none;
     width: 140px;
     font-family: inherit;
@@ -161,9 +158,9 @@
   .btn {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    border-radius: var(--radius);
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     border: 1px solid var(--border);
     color: var(--text);
@@ -184,25 +181,20 @@
     transform: translateY(0) scale(0.98);
   }
   .btn.primary {
-    background: var(--grad);
+    background: var(--grad-accent);
     border: none;
-    box-shadow: 0 4px 20px rgba(139,92,246,0.4);
+    color: white;
+    box-shadow: 0 2px 8px rgba(139,92,246,0.3);
   }
   .btn.primary:hover {
-    box-shadow: 0 6px 28px rgba(139,92,246,0.6);
+    box-shadow: 0 4px 16px rgba(139,92,246,0.4);
     filter: brightness(1.1);
   }
-  .btn.icon-only {
-    padding: 8px;
-    width: 36px; height: 36px;
-    justify-content: center;
-  }
 
-  /* Ripple effect */
   .ripple {
     position: absolute;
     border-radius: 50%;
-    background: rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.5);
     transform: scale(0);
     animation: ripple 0.6s ease-out;
     pointer-events: none;
@@ -211,10 +203,10 @@
     to { transform: scale(4); opacity: 0; }
   }
 
-  /* ============ SIDEBAR (Tools) ============ */
+  /* SIDEBAR */
   .sidebar {
     grid-area: sidebar;
-    background: var(--bg-1);
+    background: var(--surface);
     border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
@@ -225,11 +217,11 @@
 
   .tool-btn {
     width: 44px; height: 44px;
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     display: grid;
     place-items: center;
     cursor: pointer;
-    color: var(--text-dim);
+    color: var(--text-secondary);
     transition: all 0.2s var(--ease);
     position: relative;
     background: transparent;
@@ -240,68 +232,25 @@
     color: var(--text);
   }
   .tool-btn.active {
-    background: var(--grad-soft);
-    color: var(--accent);
-  }
-  .tool-btn.active::before {
-    content: '';
-    position: absolute;
-    left: -12px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 3px; height: 20px;
-    background: var(--grad);
-    border-radius: 0 3px 3px 0;
-    animation: slideIn 0.3s var(--ease-spring);
-  }
-  @keyframes slideIn {
-    from { height: 0; opacity: 0; }
-    to { height: 20px; opacity: 1; }
+    background: var(--grad-accent);
+    color: white;
+    box-shadow: 0 2px 8px rgba(139,92,246,0.3);
   }
   .tool-btn svg {
     width: 20px; height: 20px;
     stroke-width: 2;
-    transition: transform 0.2s var(--ease-spring);
-  }
-  .tool-btn:hover svg {
-    transform: scale(1.1);
-  }
-  .tool-btn:active svg {
-    transform: scale(0.9);
-  }
-
-  .tool-btn[data-tooltip]:hover::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    left: calc(100% + 12px);
-    top: 50%;
-    transform: translateY(-50%);
-    background: var(--bg-3);
-    color: var(--text);
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    font-size: 12px;
-    white-space: nowrap;
-    box-shadow: var(--shadow-md);
-    border: 1px solid var(--border-strong);
-    z-index: 100;
-    animation: tooltipIn 0.2s var(--ease);
-  }
-  @keyframes tooltipIn {
-    from { opacity: 0; transform: translateY(-50%) translateX(-4px); }
-    to { opacity: 1; transform: translateY(-50%) translateX(0); }
   }
 
   .sidebar-divider {
     width: 28px; height: 1px;
-    background: var(--border-strong);
+    background: var(--border);
     margin: 8px 0;
   }
 
-  /* ============ LEFT PANEL ============ */
+  /* LEFT PANEL */
   .left-panel {
     grid-area: left;
-    background: var(--bg-1);
+    background: var(--surface);
     border-right: 1px solid var(--border);
     overflow-y: auto;
     padding: 20px 16px;
@@ -315,34 +264,23 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1px;
-    color: var(--text-faint);
+    color: var(--text-tertiary);
     margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
-  .panel-title svg { width: 12px; height: 12px; }
 
-  /* Color Picker */
   .color-preview {
     width: 100%;
     height: 120px;
-    border-radius: var(--radius-lg);
-    background: var(--grad);
+    border-radius: var(--radius);
+    background: var(--grad-accent);
     position: relative;
     overflow: hidden;
     cursor: pointer;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-sm);
     transition: transform 0.2s var(--ease);
     margin-bottom: 12px;
   }
   .color-preview:hover { transform: scale(1.02); }
-  .color-preview::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.3));
-  }
   .color-hex {
     position: absolute;
     bottom: 10px; left: 12px;
@@ -350,8 +288,7 @@
     font-size: 13px;
     font-weight: 600;
     color: white;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-    z-index: 1;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
   }
 
   .color-inputs {
@@ -361,7 +298,7 @@
     margin-bottom: 12px;
   }
   .color-input {
-    background: var(--surface);
+    background: var(--surface-hover);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     padding: 8px 10px;
@@ -373,20 +310,20 @@
   }
   .color-input:focus {
     border-color: var(--accent);
-    background: var(--surface-hover);
+    background: var(--surface);
   }
 
   .palette {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
-    gap: 4px;
+    gap: 6px;
   }
   .swatch {
     aspect-ratio: 1;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     position: relative;
-    transition: transform 0.15s var(--ease-spring);
+    transition: all 0.2s var(--ease-spring);
     border: 2px solid transparent;
   }
   .swatch:hover {
@@ -395,19 +332,19 @@
   }
   .swatch.selected {
     border-color: white;
-    box-shadow: 0 0 0 2px var(--bg-1), 0 0 0 4px var(--accent);
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+    transform: scale(1.1);
   }
   .swatch.transparent {
     background:
-      linear-gradient(45deg, #333 25%, transparent 25%),
-      linear-gradient(-45deg, #333 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #333 75%),
-      linear-gradient(-45deg, transparent 75%, #333 75%);
-    background-size: 8px 8px;
-    background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
+      linear-gradient(45deg, #e5e5e5 25%, transparent 25%),
+      linear-gradient(-45deg, #e5e5e5 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e5e5e5 75%),
+      linear-gradient(-45deg, transparent 75%, #e5e5e5 75%);
+    background-size: 10px 10px;
+    background-position: 0 0, 0 5px, 5px -5px, -5px 0px;
   }
 
-  /* Sliders */
   .slider-row {
     display: flex;
     align-items: center;
@@ -416,7 +353,7 @@
   }
   .slider-label {
     font-size: 12px;
-    color: var(--text-dim);
+    color: var(--text-secondary);
     width: 60px;
   }
   .slider-value {
@@ -431,7 +368,7 @@
     -webkit-appearance: none;
     appearance: none;
     height: 4px;
-    background: var(--surface);
+    background: var(--surface-hover);
     border-radius: 2px;
     outline: none;
   }
@@ -439,24 +376,15 @@
     -webkit-appearance: none;
     width: 16px; height: 16px;
     border-radius: 50%;
-    background: var(--grad);
+    background: var(--grad-accent);
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(139,92,246,0.5);
+    box-shadow: 0 2px 8px rgba(139,92,246,0.4);
     transition: transform 0.15s var(--ease-spring);
   }
   input[type="range"]::-webkit-slider-thumb:hover {
     transform: scale(1.2);
   }
-  input[type="range"]::-moz-range-thumb {
-    width: 16px; height: 16px;
-    border-radius: 50%;
-    background: var(--grad);
-    cursor: pointer;
-    border: none;
-    box-shadow: 0 2px 8px rgba(139,92,246,0.5);
-  }
 
-  /* Toggle */
   .toggle-row {
     display: flex;
     align-items: center;
@@ -465,15 +393,15 @@
   }
   .toggle-label {
     font-size: 13px;
-    color: var(--text-dim);
+    color: var(--text-secondary);
   }
   .toggle {
     width: 36px; height: 20px;
-    background: var(--surface);
+    background: var(--surface-hover);
     border-radius: 10px;
     cursor: pointer;
     position: relative;
-    transition: background 0.2s var(--ease);
+    transition: all 0.3s var(--ease);
     border: 1px solid var(--border);
   }
   .toggle::after {
@@ -482,11 +410,11 @@
     top: 2px; left: 2px;
     width: 14px; height: 14px;
     border-radius: 50%;
-    background: var(--text-dim);
-    transition: all 0.2s var(--ease-spring);
+    background: var(--text-tertiary);
+    transition: all 0.3s var(--ease-spring);
   }
   .toggle.on {
-    background: var(--grad);
+    background: var(--grad-accent);
     border-color: transparent;
   }
   .toggle.on::after {
@@ -494,7 +422,6 @@
     background: white;
   }
 
-  /* Size presets */
   .size-presets {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -502,24 +429,25 @@
   }
   .size-preset {
     padding: 10px 6px;
-    background: var(--surface);
+    background: var(--surface-hover);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     cursor: pointer;
     text-align: center;
     font-size: 12px;
-    color: var(--text-dim);
+    color: var(--text-secondary);
     transition: all 0.2s var(--ease);
   }
   .size-preset:hover {
-    background: var(--surface-hover);
+    background: var(--surface-active);
     color: var(--text);
     transform: translateY(-1px);
   }
   .size-preset.active {
-    background: var(--grad-soft);
-    border-color: var(--accent);
-    color: var(--accent);
+    background: var(--grad-accent);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 2px 8px rgba(139,92,246,0.3);
   }
   .size-preset strong {
     display: block;
@@ -527,38 +455,20 @@
     color: var(--text);
     margin-bottom: 2px;
   }
+  .size-preset.active strong {
+    color: white;
+  }
 
-  /* ============ CANVAS AREA ============ */
+  /* CANVAS AREA */
   .canvas-area {
     grid-area: canvas;
-    background:
-      radial-gradient(circle at 20% 20%, rgba(139,92,246,0.08), transparent 50%),
-      radial-gradient(circle at 80% 80%, rgba(255,61,139,0.08), transparent 50%),
-      var(--bg-0);
+    background: var(--bg);
     position: relative;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-
-  .canvas-toolbar {
-    position: absolute;
-    top: 16px; left: 50%;
-    transform: translateX(-50%);
-    background: var(--bg-2);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    padding: 6px;
-    display: flex;
-    gap: 2px;
-    box-shadow: var(--shadow-md);
-    z-index: 5;
-  }
-  .canvas-toolbar .tool-btn {
-    width: 36px; height: 36px;
-  }
-  .canvas-toolbar .tool-btn svg { width: 16px; height: 16px; }
 
   .canvas-container {
     position: relative;
@@ -567,25 +477,22 @@
 
   #canvas {
     display: grid;
-    background: var(--bg-2);
+    background: var(--surface);
     padding: 2px;
     border-radius: var(--radius);
-    box-shadow: var(--shadow-lg), 0 0 80px rgba(139,92,246,0.15);
+    box-shadow: var(--shadow-lg);
     position: relative;
-    image-rendering: pixelated;
   }
   #canvas.no-grid {
     gap: 0 !important;
   }
-  #canvas.no-grid .cell {
-    border-radius: 0;
-  }
 
   .cell {
-    background: rgba(255,255,255,0.02);
-    transition: background 0.15s var(--ease);
+    background: var(--surface-hover);
+    transition: all 0.15s var(--ease);
     cursor: crosshair;
     position: relative;
+    border-radius: 1px;
   }
   .cell::after {
     content: '';
@@ -594,44 +501,49 @@
     background: currentColor;
     opacity: 0;
     transition: opacity 0.15s var(--ease);
+    border-radius: 1px;
   }
   .cell.filled::after {
     opacity: 1;
-    animation: pixelPop 0.25s var(--ease-spring);
+    animation: pixelPop 0.4s var(--ease-bounce);
   }
   @keyframes pixelPop {
-    0% { transform: scale(0.5); opacity: 0; }
-    60% { transform: scale(1.1); }
-    100% { transform: scale(1); opacity: 1; }
+    0% { 
+      transform: scale(0); 
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.3);
+    }
+    70% {
+      transform: scale(0.9);
+    }
+    100% { 
+      transform: scale(1); 
+      opacity: 1;
+    }
   }
   .cell:hover {
-    background: rgba(255,255,255,0.08);
-  }
-  .cell.preview {
-    background: rgba(139,92,246,0.2);
+    background: var(--surface-active);
   }
 
   .zoom-controls {
     position: absolute;
     bottom: 16px; right: 16px;
-    background: var(--bg-2);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     padding: 4px;
     display: flex;
     gap: 2px;
     box-shadow: var(--shadow-md);
     align-items: center;
   }
-  .zoom-controls .tool-btn {
-    width: 32px; height: 32px;
-  }
-  .zoom-controls .tool-btn svg { width: 14px; height: 14px; }
   .zoom-value {
     padding: 0 10px;
     font-size: 12px;
     font-family: "SF Mono", Monaco, monospace;
-    color: var(--text-dim);
+    color: var(--text-secondary);
     min-width: 50px;
     text-align: center;
   }
@@ -639,27 +551,29 @@
   .coords {
     position: absolute;
     bottom: 16px; left: 16px;
-    background: var(--bg-2);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     padding: 8px 12px;
     font-family: "SF Mono", Monaco, monospace;
     font-size: 12px;
-    color: var(--text-dim);
+    color: var(--text-secondary);
     box-shadow: var(--shadow-md);
   }
-  .coords span { color: var(--text); }
+  .coords span { 
+    color: var(--text);
+    font-weight: 600;
+  }
 
-  /* ============ RIGHT PANEL ============ */
+  /* RIGHT PANEL */
   .right-panel {
     grid-area: right;
-    background: var(--bg-1);
+    background: var(--surface);
     border-left: 1px solid var(--border);
     overflow-y: auto;
     padding: 20px 16px;
   }
 
-  /* Layers */
   .layers-list {
     display: flex;
     flex-direction: column;
@@ -671,48 +585,48 @@
     align-items: center;
     gap: 10px;
     padding: 8px 10px;
-    background: var(--surface);
+    background: var(--surface-hover);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     cursor: pointer;
     transition: all 0.2s var(--ease);
   }
   .layer-item:hover {
-    background: var(--surface-hover);
+    background: var(--surface-active);
   }
   .layer-item.active {
-    background: var(--grad-soft);
-    border-color: var(--accent);
+    background: var(--grad-accent);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 2px 8px rgba(139,92,246,0.3);
   }
   .layer-thumb {
     width: 32px; height: 32px;
-    border-radius: 6px;
-    background: var(--bg-3);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
     flex-shrink: 0;
     image-rendering: pixelated;
   }
   .layer-name {
     flex: 1;
     font-size: 13px;
-    color: var(--text);
+    font-weight: 500;
   }
   .layer-visibility {
     width: 24px; height: 24px;
     display: grid;
     place-items: center;
-    color: var(--text-dim);
+    color: var(--text-secondary);
     cursor: pointer;
-    border-radius: 6px;
-    transition: all 0.15s var(--ease);
+    border-radius: var(--radius-xs);
+    transition: all 0.2s var(--ease);
   }
-  .layer-visibility:hover {
-    background: var(--surface-hover);
-    color: var(--text);
+  .layer-item.active .layer-visibility {
+    color: rgba(255,255,255,0.8);
   }
   .layer-visibility.hidden {
-    color: var(--text-faint);
+    color: var(--text-tertiary);
   }
-  .layer-visibility svg { width: 14px; height: 14px; }
 
   .layer-actions {
     display: flex;
@@ -724,7 +638,6 @@
     padding: 8px;
   }
 
-  /* History */
   .history-list {
     max-height: 200px;
     overflow-y: auto;
@@ -737,32 +650,31 @@
     align-items: center;
     gap: 8px;
     padding: 6px 10px;
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     font-size: 12px;
-    color: var(--text-dim);
+    color: var(--text-secondary);
     cursor: pointer;
     transition: background 0.15s var(--ease);
   }
-  .history-item:hover { background: var(--surface); }
+  .history-item:hover { background: var(--surface-hover); }
   .history-item.current {
-    background: var(--grad-soft);
-    color: var(--accent);
+    background: var(--grad-accent);
+    color: white;
   }
   .history-item.future {
     opacity: 0.4;
   }
-  .history-item svg { width: 12px; height: 12px; }
 
-  /* ============ FOOTER ============ */
+  /* FOOTER */
   .footer {
     grid-area: footer;
-    background: var(--bg-1);
+    background: var(--surface);
     border-top: 1px solid var(--border);
     display: flex;
     align-items: center;
     padding: 0 16px;
     font-size: 11px;
-    color: var(--text-faint);
+    color: var(--text-tertiary);
     gap: 20px;
   }
   .footer-item {
@@ -770,20 +682,25 @@
     align-items: center;
     gap: 6px;
   }
-  .footer-item svg { width: 12px; height: 12px; }
   .footer-spacer { flex: 1; }
   .status-dot {
     width: 6px; height: 6px;
     border-radius: 50%;
-    background: var(--text-faint);
+    background: var(--text-tertiary);
   }
-  .status-dot.saved { background: var(--success); box-shadow: 0 0 6px var(--success); }
-  .status-dot.unsaved { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+  .status-dot.saved { 
+    background: var(--green); 
+    box-shadow: 0 0 6px var(--green);
+  }
+  .status-dot.unsaved { 
+    background: var(--orange); 
+    box-shadow: 0 0 6px var(--orange);
+  }
 
-  /* Toast */
+  /* TOAST */
   .toast-container {
     position: fixed;
-    top: 80px; right: 20px;
+    top: 70px; right: 20px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -791,9 +708,9 @@
     pointer-events: none;
   }
   .toast {
-    background: var(--bg-3);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     padding: 12px 16px;
     display: flex;
     align-items: center;
@@ -820,54 +737,41 @@
     place-items: center;
     flex-shrink: 0;
   }
-  .toast.success .toast-icon { background: rgba(16,185,129,0.2); color: var(--success); }
-  .toast.info .toast-icon { background: rgba(139,92,246,0.2); color: var(--accent-2); }
-  .toast.warning .toast-icon { background: rgba(245,158,11,0.2); color: var(--warning); }
-  .toast svg { width: 14px; height: 14px; }
+  .toast.success .toast-icon { background: rgba(16,185,129,0.15); color: var(--green); }
+  .toast.info .toast-icon { background: rgba(139,92,246,0.15); color: var(--accent); }
+  .toast.warning .toast-icon { background: rgba(245,158,11,0.15); color: var(--orange); }
 
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb {
-    background: var(--border-strong);
-    border-radius: 4px;
-  }
-  ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
-
-  /* Modal */
+  /* MODAL */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.6);
+    background: rgba(0,0,0,0.4);
     backdrop-filter: blur(8px);
     display: none;
     align-items: center;
     justify-content: center;
     z-index: 2000;
-    animation: fadeIn 0.2s var(--ease);
   }
   .modal-backdrop.show { display: flex; }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   .modal {
-    background: var(--bg-2);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-xl);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     padding: 24px;
     min-width: 400px;
-    max-width: 500px;
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-xl);
     animation: modalIn 0.3s var(--ease-spring);
   }
   @keyframes modalIn {
-    from { opacity: 0; transform: scale(0.9) translateY(20px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
   }
   .modal h3 {
     font-size: 18px;
     margin-bottom: 8px;
   }
   .modal p {
-    color: var(--text-dim);
+    color: var(--text-secondary);
     font-size: 13px;
     margin-bottom: 20px;
   }
@@ -877,7 +781,14 @@
     justify-content: flex-end;
   }
 
-  /* Responsive */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+
   @media (max-width: 1100px) {
     .app {
       grid-template-columns: 64px 1fr;
@@ -894,7 +805,6 @@
 
 <div class="app">
 
-  <!-- ============ HEADER ============ -->
   <header class="header">
     <div class="logo">
       <div class="logo-mark">
@@ -911,10 +821,10 @@
     <div class="header-divider"></div>
 
     <nav class="menu-bar">
-      <div class="menu-item" data-menu="file">Datei</div>
-      <div class="menu-item" data-menu="edit">Bearbeiten</div>
-      <div class="menu-item" data-menu="view">Ansicht</div>
-      <div class="menu-item" data-menu="help">Hilfe</div>
+      <div class="menu-item">Datei</div>
+      <div class="menu-item">Bearbeiten</div>
+      <div class="menu-item">Ansicht</div>
+      <div class="menu-item">Hilfe</div>
     </nav>
 
     <div class="header-spacer"></div>
@@ -947,21 +857,20 @@
     </button>
   </header>
 
-  <!-- ============ SIDEBAR ============ -->
   <aside class="sidebar">
-    <button class="tool-btn active" data-tool="brush" data-tooltip="Pinsel (B)">
+    <button class="tool-btn active" data-tool="brush">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/>
         <path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>
       </svg>
     </button>
-    <button class="tool-btn" data-tool="eraser" data-tooltip="Radierer (E)">
+    <button class="tool-btn" data-tool="eraser">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.2 3c.8-.8 2-.8 2.8 0L21 8c.8.8.8 2 0 2.8L11 20"/>
         <path d="M6 11l4 4"/>
       </svg>
     </button>
-    <button class="tool-btn" data-tool="fill" data-tooltip="Füllen (G)">
+    <button class="tool-btn" data-tool="fill">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
         <path d="M2 22l1-1h3l9-9"/>
         <path d="M3 21v-3l9-9 3 3-9 9H3z"/>
@@ -969,7 +878,7 @@
         <path d="M19 15c0 3 2.5 5 2.5 5s2.5-2 2.5-5-2.5-4-2.5-4-2.5 1-2.5 4z"/>
       </svg>
     </button>
-    <button class="tool-btn" data-tool="picker" data-tooltip="Pipette (I)">
+    <button class="tool-btn" data-tool="picker">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
         <path d="M2 22l10-10"/>
         <path d="M16 8l-4 4 6 6 4-4z"/>
@@ -980,17 +889,17 @@
 
     <div class="sidebar-divider"></div>
 
-    <button class="tool-btn" data-tool="line" data-tooltip="Linie (L)">
+    <button class="tool-btn" data-tool="line">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
         <line x1="5" y1="19" x2="19" y2="5"/>
       </svg>
     </button>
-    <button class="tool-btn" data-tool="rect" data-tooltip="Rechteck (R)">
+    <button class="tool-btn" data-tool="rect">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="18" height="18" rx="2"/>
       </svg>
     </button>
-    <button class="tool-btn" data-tool="circle" data-tooltip="Kreis (C)">
+    <button class="tool-btn" data-tool="circle">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="9"/>
       </svg>
@@ -998,7 +907,7 @@
 
     <div class="sidebar-divider"></div>
 
-    <button class="tool-btn" data-tool="move" data-tooltip="Verschieben (V)">
+    <button class="tool-btn" data-tool="move">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="5 9 2 12 5 15"/>
         <polyline points="9 5 12 2 15 5"/>
@@ -1008,39 +917,23 @@
         <line x1="12" y1="2" x2="12" y2="22"/>
       </svg>
     </button>
-
-    <div style="flex:1"></div>
-
-    <button class="tool-btn" data-tooltip="Einstellungen">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
-    </button>
   </aside>
 
-  <!-- ============ LEFT PANEL ============ -->
   <aside class="left-panel">
     <div class="panel-section">
-      <div class="panel-title">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 22a10 10 0 1 1 10-10c0 2-2 3-4 3h-2a2 2 0 0 0-2 2v2a3 3 0 0 1-2 3z"/></svg>
-        Farbe
-      </div>
+      <div class="panel-title">Farbe</div>
       <div class="color-preview" id="colorPreview">
-        <div class="color-hex" id="colorHex">#FF3D8B</div>
+        <div class="color-hex" id="colorHex">#8B5CF6</div>
       </div>
       <div class="color-inputs">
-        <input type="text" class="color-input" id="hexInput" value="#FF3D8B" maxlength="7"/>
-        <input type="color" class="color-input" id="nativeColor" value="#ff3d8b" style="padding:2px;cursor:pointer"/>
+        <input type="text" class="color-input" id="hexInput" value="#8B5CF6" maxlength="7"/>
+        <input type="color" class="color-input" id="nativeColor" value="#8b5cf6" style="padding:2px;cursor:pointer"/>
       </div>
       <div class="palette" id="palette"></div>
     </div>
 
     <div class="panel-section">
-      <div class="panel-title">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-        Pinsel
-      </div>
+      <div class="panel-title">Pinsel</div>
       <div class="slider-row">
         <span class="slider-label">Größe</span>
         <input type="range" id="brushSize" min="1" max="10" value="1"/>
@@ -1054,10 +947,7 @@
     </div>
 
     <div class="panel-section">
-      <div class="panel-title">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-        Canvas
-      </div>
+      <div class="panel-title">Canvas</div>
       <div class="size-presets" id="sizePresets">
         <div class="size-preset" data-size="3"><strong>3×3</strong>Mini</div>
         <div class="size-preset active" data-size="9"><strong>9×9</strong>Standard</div>
@@ -1073,40 +963,7 @@
     </div>
   </aside>
 
-  <!-- ============ CANVAS ============ -->
   <main class="canvas-area">
-    <div class="canvas-toolbar">
-      <button class="tool-btn" data-action="undo" data-tooltip="Rückgängig (Ctrl+Z)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 7v6h6"/>
-          <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
-        </svg>
-      </button>
-      <button class="tool-btn" data-action="redo" data-tooltip="Wiederholen (Ctrl+Y)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 7v6h-6"/>
-          <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>
-        </svg>
-      </button>
-      <div style="width:1px;height:20px;background:var(--border-strong);margin:0 4px"></div>
-      <button class="tool-btn" data-action="clear" data-tooltip="Leeren">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"/>
-          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-          <path d="M10 11v6"/>
-          <path d="M14 11v6"/>
-          <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>
-        </svg>
-      </button>
-      <button class="tool-btn" data-action="export" data-tooltip="Exportieren (PNG)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/>
-          <line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-      </button>
-    </div>
-
     <div class="canvas-container" id="canvasContainer">
       <div id="canvas"></div>
     </div>
@@ -1141,78 +998,43 @@
     </div>
   </main>
 
-  <!-- ============ RIGHT PANEL ============ -->
   <aside class="right-panel">
     <div class="panel-section">
-      <div class="panel-title">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-        Ebenen
-      </div>
+      <div class="panel-title">Ebenen</div>
       <div class="layers-list" id="layersList"></div>
       <div class="layer-actions">
-        <button class="btn" id="addLayerBtn">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          Hinzufügen
-        </button>
-        <button class="btn" id="deleteLayerBtn">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="3 6 5 6 21 6"/>
-            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-          </svg>
-          Löschen
-        </button>
+        <button class="btn" id="addLayerBtn">+ Hinzufügen</button>
+        <button class="btn" id="deleteLayerBtn">Löschen</button>
       </div>
     </div>
 
     <div class="panel-section">
-      <div class="panel-title">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-        Verlauf
-      </div>
+      <div class="panel-title">Verlauf</div>
       <div class="history-list" id="historyList"></div>
     </div>
 
     <div class="panel-section">
-      <div class="panel-title">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        Community
-      </div>
-      <div style="background:var(--grad-soft);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center">
-        <div style="font-size:13px;color:var(--text);margin-bottom:6px;font-weight:600">🚀 Bald verfügbar</div>
-        <div style="font-size:12px;color:var(--text-dim);line-height:1.5">Teile deine Pixel Art mit der Community in Echtzeit via Firebase.</div>
-        <button class="btn primary" style="margin-top:12px;width:100%;justify-content:center">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
-            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
-            <line x1="6" y1="1" x2="6" y2="4"/>
-            <line x1="10" y1="1" x2="10" y2="4"/>
-            <line x1="14" y1="1" x2="14" y2="4"/>
-          </svg>
+      <div class="panel-title">Community</div>
+      <div style="background:var(--grad-accent);border-radius:var(--radius);padding:16px;text-align:center;color:white">
+        <div style="font-size:13px;margin-bottom:6px;font-weight:600">🚀 Bald verfügbar</div>
+        <div style="font-size:12px;opacity:0.9;line-height:1.5">Teile deine Pixel Art mit der Community in Echtzeit via Firebase.</div>
+        <button class="btn primary" style="margin-top:12px;width:100%;justify-content:center;background:white;color:var(--accent)">
           Beitreten
         </button>
       </div>
     </div>
   </aside>
 
-  <!-- ============ FOOTER ============ -->
   <footer class="footer">
     <div class="footer-item">
       <div class="status-dot saved" id="statusDot"></div>
       <span id="statusText">Gespeichert</span>
     </div>
     <div class="footer-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
       <span id="canvasInfo">9 × 9 Pixel</span>
     </div>
-    <div class="footer-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      <span id="timeInfo">00:00</span>
-    </div>
     <div class="footer-spacer"></div>
-    <div class="footer-item">Pixlz v1.0 · Made with ♥</div>
+    <div class="footer-item">Pixlz v1.0</div>
   </footer>
 
 </div>
@@ -1231,13 +1053,9 @@
 </div>
 
 <script>
-/* =========================================================
-   PIXLZ – Pixel Art Studio
-   ========================================================= */
-
 const state = {
   size: 9,
-  color: '#ff3d8b',
+  color: '#8b5cf6',
   tool: 'brush',
   brushSize: 1,
   opacity: 1,
@@ -1264,7 +1082,6 @@ const paletteColors = [
   '#1e3a8a','#581c87','#831843','#00000000'
 ];
 
-/* ---------- Palette ---------- */
 paletteColors.forEach(c => {
   const s = document.createElement('div');
   s.className = 'swatch' + (c === '#00000000' ? ' transparent' : '');
@@ -1283,7 +1100,7 @@ function selectColor(c) {
     $('colorPreview').style.background = c;
   } else {
     $('colorHex').textContent = 'TRANSPARENT';
-    $('colorPreview').style.background = 'linear-gradient(135deg,#ff3d8b,#8b5cf6,#06b6d4)';
+    $('colorPreview').style.background = 'linear-gradient(135deg,#8b5cf6,#ec4899)';
   }
   document.querySelectorAll('.swatch').forEach(s =>
     s.classList.toggle('selected', s.dataset.color === c));
@@ -1296,11 +1113,10 @@ $('hexInput').addEventListener('input', e => {
 });
 $('nativeColor').addEventListener('input', e => selectColor(e.target.value));
 
-/* ---------- Grid ---------- */
 function buildGrid(size) {
   state.size = size;
   const area = document.querySelector('.canvas-area');
-  const maxPx = Math.min(area.clientWidth - 80, area.clientHeight - 140, 640);
+  const maxPx = Math.min(area.clientWidth - 100, area.clientHeight - 100, 600);
   const cellPx = Math.max(4, Math.floor(maxPx / size));
 
   canvasEl.style.gridTemplateColumns = `repeat(${size}, ${cellPx}px)`;
@@ -1335,7 +1151,6 @@ function buildGrid(size) {
   updateCoordsDisplay(0,0);
 }
 
-/* ---------- Painting ---------- */
 let lastCell = null;
 function startPaint(e) {
   state.painting = true;
@@ -1428,19 +1243,15 @@ function floodFill(x, y, newColor) {
   addHistoryLabel('Füllen');
 }
 
-/* ---------- Tools ---------- */
 document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
   btn.addEventListener('click', () => {
     const tool = btn.dataset.tool;
     state.tool = tool;
     document.querySelectorAll('.tool-btn[data-tool]').forEach(b =>
       b.classList.toggle('active', b === btn));
-    canvasEl.style.cursor = tool === 'picker' ? 'crosshair' :
-                            tool === 'move' ? 'grab' : 'crosshair';
   });
 });
 
-/* ---------- History ---------- */
 function pushHistory() {
   const snap = JSON.parse(JSON.stringify(state.layers[state.activeLayer].data));
   state.history.push(snap);
@@ -1481,24 +1292,22 @@ function renderGrid() {
 function renderHistory() {
   const list = $('historyList');
   list.innerHTML = '';
-  const total = state.history.length;
   state.history.forEach((_, i) => {
     const lbl = state.historyLabels[i] || { label: 'Aktion', time: '' };
     const item = document.createElement('div');
     item.className = 'history-item current';
-    item.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span style="flex:1">${lbl.label}</span><span style="color:var(--text-faint)">${lbl.time}</span>`;
+    item.innerHTML = `<span style="flex:1">${lbl.label}</span><span style="color:var(--text-tertiary);font-size:11px">${lbl.time}</span>`;
     list.appendChild(item);
   });
   state.future.forEach(() => {
     const item = document.createElement('div');
     item.className = 'history-item future';
-    item.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/></svg><span>—</span>`;
+    item.innerHTML = `<span>—</span>`;
     list.appendChild(item);
   });
   list.scrollTop = list.scrollHeight;
 }
 
-/* ---------- Actions ---------- */
 document.querySelectorAll('[data-action]').forEach(btn => {
   btn.addEventListener('click', () => {
     const a = btn.dataset.action;
@@ -1513,7 +1322,7 @@ document.querySelectorAll('[data-action]').forEach(btn => {
 });
 
 function clearCanvas() {
-  showModal('Canvas leeren?', 'Alle Pixel auf dieser Ebene werden gelöscht. Diese Aktion kann rückgängig gemacht werden.', () => {
+  showModal('Canvas leeren?', 'Alle Pixel auf dieser Ebene werden gelöscht.', () => {
     pushHistory();
     state.layers[state.activeLayer].data = Array.from({length: state.size}, () => Array(state.size).fill(null));
     renderGrid();
@@ -1546,14 +1355,12 @@ function exportPNG() {
   toast('PNG exportiert!', 'success');
 }
 
-/* ---------- Zoom ---------- */
 function setZoom(z) {
   state.zoom = Math.max(0.25, Math.min(4, z));
   $('canvasContainer').style.transform = `scale(${state.zoom})`;
   $('zoomValue').textContent = Math.round(state.zoom * 100) + '%';
 }
 
-/* ---------- Sliders ---------- */
 $('brushSize').addEventListener('input', e => {
   state.brushSize = +e.target.value;
   $('brushSizeVal').textContent = state.brushSize + 'px';
@@ -1563,7 +1370,6 @@ $('opacity').addEventListener('input', e => {
   $('opacityVal').textContent = e.target.value + '%';
 });
 
-/* ---------- Grid Toggle ---------- */
 $('gridToggle').addEventListener('click', () => {
   state.showGrid = !state.showGrid;
   $('gridToggle').classList.toggle('on', state.showGrid);
@@ -1571,7 +1377,6 @@ $('gridToggle').addEventListener('click', () => {
   canvasEl.style.gap = state.showGrid ? '1px' : '0';
 });
 
-/* ---------- Size Presets ---------- */
 document.querySelectorAll('.size-preset').forEach(p => {
   p.addEventListener('click', () => {
     const size = +p.dataset.size;
@@ -1592,7 +1397,6 @@ document.querySelectorAll('.size-preset').forEach(p => {
   });
 });
 
-/* ---------- Layers ---------- */
 function renderLayers() {
   const list = $('layersList');
   list.innerHTML = '';
@@ -1603,11 +1407,8 @@ function renderLayers() {
       <canvas class="layer-thumb" width="16" height="16"></canvas>
       <div class="layer-name">${layer.name}</div>
       <div class="layer-visibility ${layer.visible ? '' : 'hidden'}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          ${layer.visible
-            ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
-            : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
-          }
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
         </svg>
       </div>
     `;
@@ -1623,7 +1424,6 @@ function renderLayers() {
     });
     list.appendChild(item);
 
-    // Mini thumb
     const thumb = item.querySelector('canvas');
     const tctx = thumb.getContext('2d');
     tctx.imageSmoothingEnabled = false;
@@ -1661,7 +1461,6 @@ $('deleteLayerBtn').addEventListener('click', () => {
   toast('Ebene gelöscht', 'info');
 });
 
-/* ---------- Save / Load ---------- */
 $('saveBtn').addEventListener('click', () => {
   const data = {
     fileName: state.fileName,
@@ -1693,7 +1492,6 @@ $('fileName').addEventListener('input', e => {
   markUnsaved();
 });
 
-/* ---------- Keyboard Shortcuts ---------- */
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   if (e.ctrlKey || e.metaKey) {
@@ -1707,7 +1505,6 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ---------- Ripple Effect ---------- */
 document.querySelectorAll('.btn, .tool-btn, .swatch, .size-preset').forEach(el => {
   el.addEventListener('click', function(e) {
     const r = document.createElement('span');
@@ -1722,16 +1519,15 @@ document.querySelectorAll('.btn, .tool-btn, .swatch, .size-preset').forEach(el =
   });
 });
 
-/* ---------- Toast ---------- */
 function toast(msg, type = 'info') {
   const t = document.createElement('div');
   t.className = `toast ${type}`;
   const icons = {
-    success: '<polyline points="20 6 9 17 4 12"/>',
-    info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
-    warning: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+    success: '✓',
+    info: 'ℹ',
+    warning: '⚠'
   };
-  t.innerHTML = `<div class="toast-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[type]}</svg></div><span>${msg}</span>`;
+  t.innerHTML = `<div class="toast-icon">${icons[type]}</div><span>${msg}</span>`;
   $('toastContainer').appendChild(t);
   setTimeout(() => {
     t.classList.add('out');
@@ -1739,7 +1535,6 @@ function toast(msg, type = 'info') {
   }, 2500);
 }
 
-/* ---------- Modal ---------- */
 let modalCallback = null;
 function showModal(title, text, onConfirm) {
   $('modalTitle').textContent = title;
@@ -1753,14 +1548,6 @@ $('modalConfirm').addEventListener('click', () => {
   if (modalCallback) modalCallback();
 });
 
-/* ---------- Time ---------- */
-setInterval(() => {
-  const s = Math.floor((Date.now() - state.startTime) / 1000);
-  const m = Math.floor(s / 60);
-  $('timeInfo').textContent = `${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
-}, 1000);
-
-/* ---------- Init ---------- */
 buildGrid(state.size);
 renderLayers();
 renderHistory();
