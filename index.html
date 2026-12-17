@@ -3,279 +3,1272 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Pixel Canvas – Community Art</title>
+<title>Pixlz – Pixel Art Studio</title>
 <style>
   :root {
-    --bg1: #0f0c29;
-    --bg2: #302b63;
-    --bg3: #24243e;
-    --glass: rgba(255,255,255,0.08);
-    --border: rgba(255,255,255,0.18);
+    --bg-0: #0a0a0f;
+    --bg-1: #12121a;
+    --bg-2: #1a1a24;
+    --bg-3: #23232f;
+    --surface: rgba(255,255,255,0.04);
+    --surface-hover: rgba(255,255,255,0.08);
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
     --text: #f5f5f7;
-    --accent: #ff4d8d;
-    --accent2: #7b5cff;
+    --text-dim: #a0a0b0;
+    --text-faint: #6b6b7a;
+    --accent: #ff3d8b;
+    --accent-2: #8b5cf6;
+    --accent-3: #06b6d4;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --grad: linear-gradient(135deg, #ff3d8b 0%, #8b5cf6 50%, #06b6d4 100%);
+    --grad-soft: linear-gradient(135deg, rgba(255,61,139,0.15), rgba(139,92,246,0.15));
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+    --shadow-md: 0 8px 24px rgba(0,0,0,0.4);
+    --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+    --shadow-glow: 0 0 30px rgba(139,92,246,0.3);
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     color: var(--text);
-    min-height: 100vh;
-    background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
-    background-size: 400% 400%;
-    animation: bgShift 20s ease infinite;
+    background: var(--bg-0);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* ============ LAYOUT ============ */
+  .app {
+    display: grid;
+    grid-template-rows: 56px 1fr 32px;
+    grid-template-columns: 64px 280px 1fr 300px;
+    grid-template-areas:
+      "header header header header"
+      "sidebar left canvas right"
+      "footer footer footer footer";
+    height: 100vh;
+  }
+
+  /* ============ HEADER ============ */
+  .header {
+    grid-area: header;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    padding: 20px;
+    padding: 0 20px;
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+    z-index: 10;
   }
-  @keyframes bgShift {
-    0%,100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.5px;
   }
-  header {
-    text-align: center;
-    margin-bottom: 20px;
+  .logo-mark {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    background: var(--grad);
+    display: grid;
+    place-items: center;
+    box-shadow: var(--shadow-glow);
+    position: relative;
+    overflow: hidden;
   }
-  header h1 {
-    font-size: 2.2rem;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  .logo-mark::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.3), transparent 60%);
+    animation: shine 3s infinite;
+  }
+  @keyframes shine {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  .logo-text {
+    background: var(--grad);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
-  header p { opacity: 0.7; margin-top: 6px; font-size: 0.95rem; }
 
-  .app {
-    display: grid;
-    grid-template-columns: 260px 1fr;
-    gap: 20px;
-    width: 100%;
-    max-width: 1100px;
-  }
-  @media (max-width: 800px) {
-    .app { grid-template-columns: 1fr; }
+  .header-divider {
+    width: 1px; height: 24px;
+    background: var(--border-strong);
   }
 
-  .panel {
-    background: var(--glass);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 18px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  .menu-bar {
+    display: flex;
+    gap: 4px;
   }
-
-  .panel h2 {
-    font-size: 1rem;
-    margin-bottom: 10px;
-    opacity: 0.85;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
+  .menu-item {
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-dim);
+    transition: all 0.2s var(--ease);
+    position: relative;
   }
-
-  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  .row > * { flex: 1; min-width: 60px; }
-
-  button, select, input[type="text"] {
-    background: rgba(255,255,255,0.1);
+  .menu-item:hover {
+    background: var(--surface-hover);
     color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: all 0.2s;
   }
-  button:hover { background: rgba(255,255,255,0.2); transform: translateY(-1px); }
-  button.primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border: none;
-    font-weight: 600;
-  }
-  button.primary:hover { filter: brightness(1.15); }
-  button.active { outline: 2px solid var(--accent); }
 
-  input[type="color"] {
-    width: 100%;
-    height: 44px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
+  .header-spacer { flex: 1; }
+
+  .file-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .file-name input {
     background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    width: 140px;
+    font-family: inherit;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
+    transition: all 0.2s var(--ease);
+    position: relative;
+    overflow: hidden;
+    font-family: inherit;
+  }
+  .btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+  .btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+  .btn.primary {
+    background: var(--grad);
+    border: none;
+    box-shadow: 0 4px 20px rgba(139,92,246,0.4);
+  }
+  .btn.primary:hover {
+    box-shadow: 0 6px 28px rgba(139,92,246,0.6);
+    filter: brightness(1.1);
+  }
+  .btn.icon-only {
+    padding: 8px;
+    width: 36px; height: 36px;
+    justify-content: center;
+  }
+
+  /* Ripple effect */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    transform: scale(0);
+    animation: ripple 0.6s ease-out;
+    pointer-events: none;
+  }
+  @keyframes ripple {
+    to { transform: scale(4); opacity: 0; }
+  }
+
+  /* ============ SIDEBAR (Tools) ============ */
+  .sidebar {
+    grid-area: sidebar;
+    background: var(--bg-1);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0;
+    gap: 4px;
+  }
+
+  .tool-btn {
+    width: 44px; height: 44px;
+    border-radius: var(--radius);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: var(--text-dim);
+    transition: all 0.2s var(--ease);
+    position: relative;
+    background: transparent;
+    border: none;
+  }
+  .tool-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  .tool-btn.active {
+    background: var(--grad-soft);
+    color: var(--accent);
+  }
+  .tool-btn.active::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 20px;
+    background: var(--grad);
+    border-radius: 0 3px 3px 0;
+    animation: slideIn 0.3s var(--ease-spring);
+  }
+  @keyframes slideIn {
+    from { height: 0; opacity: 0; }
+    to { height: 20px; opacity: 1; }
+  }
+  .tool-btn svg {
+    width: 20px; height: 20px;
+    stroke-width: 2;
+    transition: transform 0.2s var(--ease-spring);
+  }
+  .tool-btn:hover svg {
+    transform: scale(1.1);
+  }
+  .tool-btn:active svg {
+    transform: scale(0.9);
+  }
+
+  .tool-btn[data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--bg-3);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    white-space: nowrap;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-strong);
+    z-index: 100;
+    animation: tooltipIn 0.2s var(--ease);
+  }
+  @keyframes tooltipIn {
+    from { opacity: 0; transform: translateY(-50%) translateX(-4px); }
+    to { opacity: 1; transform: translateY(-50%) translateX(0); }
+  }
+
+  .sidebar-divider {
+    width: 28px; height: 1px;
+    background: var(--border-strong);
+    margin: 8px 0;
+  }
+
+  /* ============ LEFT PANEL ============ */
+  .left-panel {
+    grid-area: left;
+    background: var(--bg-1);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 20px 16px;
+  }
+
+  .panel-section {
+    margin-bottom: 24px;
+  }
+  .panel-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-faint);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .panel-title svg { width: 12px; height: 12px; }
+
+  /* Color Picker */
+  .color-preview {
+    width: 100%;
+    height: 120px;
+    border-radius: var(--radius-lg);
+    background: var(--grad);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.2s var(--ease);
+    margin-bottom: 12px;
+  }
+  .color-preview:hover { transform: scale(1.02); }
+  .color-preview::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.3));
+  }
+  .color-hex {
+    position: absolute;
+    bottom: 10px; left: 12px;
+    font-family: "SF Mono", Monaco, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    z-index: 1;
+  }
+
+  .color-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .color-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: 12px;
+    font-family: "SF Mono", Monaco, monospace;
+    outline: none;
+    transition: all 0.2s var(--ease);
+  }
+  .color-input:focus {
+    border-color: var(--accent);
+    background: var(--surface-hover);
   }
 
   .palette {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 6px;
-    margin-top: 8px;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
   }
   .swatch {
     aspect-ratio: 1;
-    border-radius: 8px;
+    border-radius: 6px;
     cursor: pointer;
+    position: relative;
+    transition: transform 0.15s var(--ease-spring);
     border: 2px solid transparent;
-    transition: transform 0.15s;
   }
-  .swatch:hover { transform: scale(1.1); }
-  .swatch.selected { border-color: white; box-shadow: 0 0 0 2px var(--accent); }
+  .swatch:hover {
+    transform: scale(1.15);
+    z-index: 2;
+  }
+  .swatch.selected {
+    border-color: white;
+    box-shadow: 0 0 0 2px var(--bg-1), 0 0 0 4px var(--accent);
+  }
+  .swatch.transparent {
+    background:
+      linear-gradient(45deg, #333 25%, transparent 25%),
+      linear-gradient(-45deg, #333 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #333 75%),
+      linear-gradient(-45deg, transparent 75%, #333 75%);
+    background-size: 8px 8px;
+    background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
+  }
 
-  .canvas-wrap {
+  /* Sliders */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .slider-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    width: 60px;
+  }
+  .slider-value {
+    font-size: 12px;
+    font-family: "SF Mono", Monaco, monospace;
+    color: var(--text);
+    width: 36px;
+    text-align: right;
+  }
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--surface);
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--grad);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(139,92,246,0.5);
+    transition: transform 0.15s var(--ease-spring);
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--grad);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 8px rgba(139,92,246,0.5);
+  }
+
+  /* Toggle */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+  .toggle-label {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .toggle {
+    width: 36px; height: 20px;
+    background: var(--surface);
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.2s var(--ease);
+    border: 1px solid var(--border);
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    transition: all 0.2s var(--ease-spring);
+  }
+  .toggle.on {
+    background: var(--grad);
+    border-color: transparent;
+  }
+  .toggle.on::after {
+    left: 18px;
+    background: white;
+  }
+
+  /* Size presets */
+  .size-presets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .size-preset {
+    padding: 10px 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-dim);
+    transition: all 0.2s var(--ease);
+  }
+  .size-preset:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+  .size-preset.active {
+    background: var(--grad-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .size-preset strong {
+    display: block;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  /* ============ CANVAS AREA ============ */
+  .canvas-area {
+    grid-area: canvas;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(139,92,246,0.08), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(255,61,139,0.08), transparent 50%),
+      var(--bg-0);
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 500px;
-    position: relative;
   }
+
+  .canvas-toolbar {
+    position: absolute;
+    top: 16px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 6px;
+    display: flex;
+    gap: 2px;
+    box-shadow: var(--shadow-md);
+    z-index: 5;
+  }
+  .canvas-toolbar .tool-btn {
+    width: 36px; height: 36px;
+  }
+  .canvas-toolbar .tool-btn svg { width: 16px; height: 16px; }
+
+  .canvas-container {
+    position: relative;
+    transition: transform 0.3s var(--ease);
+  }
+
   #canvas {
     display: grid;
-    gap: 1px;
-    background: rgba(255,255,255,0.08);
-    padding: 4px;
-    border-radius: 12px;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
-    user-select: none;
-    touch-action: none;
+    background: var(--bg-2);
+    padding: 2px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg), 0 0 80px rgba(139,92,246,0.15);
+    position: relative;
+    image-rendering: pixelated;
   }
-  .cell {
-    background: rgba(255,255,255,0.04);
-    transition: background 0.1s;
-    cursor: pointer;
-    border-radius: 2px;
+  #canvas.no-grid {
+    gap: 0 !important;
   }
-  .cell:hover { filter: brightness(1.2); }
+  #canvas.no-grid .cell {
+    border-radius: 0;
+  }
 
-  .status {
-    margin-top: 10px;
-    font-size: 0.85rem;
-    opacity: 0.7;
+  .cell {
+    background: rgba(255,255,255,0.02);
+    transition: background 0.15s var(--ease);
+    cursor: crosshair;
+    position: relative;
+  }
+  .cell::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity 0.15s var(--ease);
+  }
+  .cell.filled::after {
+    opacity: 1;
+    animation: pixelPop 0.25s var(--ease-spring);
+  }
+  @keyframes pixelPop {
+    0% { transform: scale(0.5); opacity: 0; }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .cell:hover {
+    background: rgba(255,255,255,0.08);
+  }
+  .cell.preview {
+    background: rgba(139,92,246,0.2);
+  }
+
+  .zoom-controls {
+    position: absolute;
+    bottom: 16px; right: 16px;
+    background: var(--bg-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 4px;
+    display: flex;
+    gap: 2px;
+    box-shadow: var(--shadow-md);
+    align-items: center;
+  }
+  .zoom-controls .tool-btn {
+    width: 32px; height: 32px;
+  }
+  .zoom-controls .tool-btn svg { width: 14px; height: 14px; }
+  .zoom-value {
+    padding: 0 10px;
+    font-size: 12px;
+    font-family: "SF Mono", Monaco, monospace;
+    color: var(--text-dim);
+    min-width: 50px;
     text-align: center;
   }
 
-  .nickname-bar {
+  .coords {
+    position: absolute;
+    bottom: 16px; left: 16px;
+    background: var(--bg-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    font-family: "SF Mono", Monaco, monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    box-shadow: var(--shadow-md);
+  }
+  .coords span { color: var(--text); }
+
+  /* ============ RIGHT PANEL ============ */
+  .right-panel {
+    grid-area: right;
+    background: var(--bg-1);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 20px 16px;
+  }
+
+  /* Layers */
+  .layers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .layer-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+  .layer-item:hover {
+    background: var(--surface-hover);
+  }
+  .layer-item.active {
+    background: var(--grad-soft);
+    border-color: var(--accent);
+  }
+  .layer-thumb {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    background: var(--bg-3);
+    flex-shrink: 0;
+    image-rendering: pixelated;
+  }
+  .layer-name {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .layer-visibility {
+    width: 24px; height: 24px;
+    display: grid;
+    place-items: center;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s var(--ease);
+  }
+  .layer-visibility:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  .layer-visibility.hidden {
+    color: var(--text-faint);
+  }
+  .layer-visibility svg { width: 14px; height: 14px; }
+
+  .layer-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .layer-actions .btn {
+    flex: 1;
+    justify-content: center;
+    padding: 8px;
+  }
+
+  /* History */
+  .history-list {
+    max-height: 200px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: background 0.15s var(--ease);
+  }
+  .history-item:hover { background: var(--surface); }
+  .history-item.current {
+    background: var(--grad-soft);
+    color: var(--accent);
+  }
+  .history-item.future {
+    opacity: 0.4;
+  }
+  .history-item svg { width: 12px; height: 12px; }
+
+  /* ============ FOOTER ============ */
+  .footer {
+    grid-area: footer;
+    background: var(--bg-1);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 11px;
+    color: var(--text-faint);
+    gap: 20px;
+  }
+  .footer-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .footer-item svg { width: 12px; height: 12px; }
+  .footer-spacer { flex: 1; }
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-faint);
+  }
+  .status-dot.saved { background: var(--success); box-shadow: 0 0 6px var(--success); }
+  .status-dot.unsaved { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+
+  /* Toast */
+  .toast-container {
+    position: fixed;
+    top: 80px; right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 1000;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--bg-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow-lg);
+    font-size: 13px;
+    min-width: 240px;
+    animation: toastIn 0.3s var(--ease-spring);
+  }
+  .toast.out {
+    animation: toastOut 0.3s var(--ease) forwards;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes toastOut {
+    to { opacity: 0; transform: translateX(20px); }
+  }
+  .toast-icon {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .toast.success .toast-icon { background: rgba(16,185,129,0.2); color: var(--success); }
+  .toast.info .toast-icon { background: rgba(139,92,246,0.2); color: var(--accent-2); }
+  .toast.warning .toast-icon { background: rgba(245,158,11,0.2); color: var(--warning); }
+  .toast svg { width: 14px; height: 14px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    animation: fadeIn 0.2s var(--ease);
+  }
+  .modal-backdrop.show { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--bg-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    min-width: 400px;
+    max-width: 500px;
+    box-shadow: var(--shadow-lg);
+    animation: modalIn 0.3s var(--ease-spring);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.9) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .modal p {
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+  .modal-actions {
     display: flex;
     gap: 8px;
-    align-items: center;
-    margin-bottom: 14px;
+    justify-content: flex-end;
   }
-  .nickname-bar input { flex: 1; }
-  .dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: #888;
-    transition: background 0.3s;
-  }
-  .dot.online { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
 
-  footer {
-    margin-top: 24px;
-    font-size: 0.8rem;
-    opacity: 0.5;
-    text-align: center;
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .app {
+      grid-template-columns: 64px 1fr;
+      grid-template-areas:
+        "header header"
+        "sidebar canvas"
+        "footer footer";
+    }
+    .left-panel, .right-panel { display: none; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>🎨 Pixel Canvas</h1>
-  <p>Male dein Pixel-Kunstwerk – lokal oder als Community-Projekt</p>
-</header>
-
 <div class="app">
 
-  <!-- TOOLBAR -->
-  <aside class="panel">
-    <div class="nickname-bar">
-      <input type="text" id="nickname" placeholder="Dein Nickname" maxlength="16"/>
-      <div class="dot" id="statusDot" title="Offline (lokal)"></div>
+  <!-- ============ HEADER ============ -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+      </div>
+      <span class="logo-text">Pixlz</span>
     </div>
 
-    <h2>Größe</h2>
-    <div class="row">
-      <select id="sizeSelect">
-        <option value="3">3 × 3</option>
-        <option value="9" selected>9 × 9</option>
-        <option value="18">18 × 18</option>
-      </select>
+    <div class="header-divider"></div>
+
+    <nav class="menu-bar">
+      <div class="menu-item" data-menu="file">Datei</div>
+      <div class="menu-item" data-menu="edit">Bearbeiten</div>
+      <div class="menu-item" data-menu="view">Ansicht</div>
+      <div class="menu-item" data-menu="help">Hilfe</div>
+    </nav>
+
+    <div class="header-spacer"></div>
+
+    <div class="file-name">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <input type="text" value="Unbenannt" id="fileName"/>
     </div>
 
-    <h2>Werkzeug</h2>
-    <div class="row">
-      <button id="toolBrush" class="active">🖌️ Stift</button>
-      <button id="toolEraser">🧽 Radier</button>
-    </div>
+    <button class="btn" id="saveBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+        <polyline points="17 21 17 13 7 13 7 21"/>
+        <polyline points="7 3 7 8 15 8"/>
+      </svg>
+      Speichern
+    </button>
+    <button class="btn primary" id="shareBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="5" r="3"/>
+        <circle cx="6" cy="12" r="3"/>
+        <circle cx="18" cy="19" r="3"/>
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+      </svg>
+      Teilen
+    </button>
+  </header>
 
-    <h2>Farbe</h2>
-    <input type="color" id="colorPicker" value="#ff4d8d"/>
-    <div class="palette" id="palette"></div>
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <button class="tool-btn active" data-tool="brush" data-tooltip="Pinsel (B)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/>
+        <path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>
+      </svg>
+    </button>
+    <button class="tool-btn" data-tool="eraser" data-tooltip="Radierer (E)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.2 3c.8-.8 2-.8 2.8 0L21 8c.8.8.8 2 0 2.8L11 20"/>
+        <path d="M6 11l4 4"/>
+      </svg>
+    </button>
+    <button class="tool-btn" data-tool="fill" data-tooltip="Füllen (G)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 22l1-1h3l9-9"/>
+        <path d="M3 21v-3l9-9 3 3-9 9H3z"/>
+        <path d="M14 6l3-3 3 3"/>
+        <path d="M19 15c0 3 2.5 5 2.5 5s2.5-2 2.5-5-2.5-4-2.5-4-2.5 1-2.5 4z"/>
+      </svg>
+    </button>
+    <button class="tool-btn" data-tool="picker" data-tooltip="Pipette (I)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 22l10-10"/>
+        <path d="M16 8l-4 4 6 6 4-4z"/>
+        <path d="M20.5 3.5l-4 4"/>
+        <path d="M14.5 9.5l4-4"/>
+      </svg>
+    </button>
 
-    <h2 style="margin-top:18px;">Aktionen</h2>
-    <div class="row">
-      <button id="undoBtn">↶ Undo</button>
-      <button id="redoBtn">↷ Redo</button>
-    </div>
-    <div class="row">
-      <button id="clearBtn">🗑️ Leeren</button>
-      <button id="exportBtn">💾 PNG</button>
-    </div>
-    <div class="row">
-      <button id="saveLocalBtn">💾 Lokal speichern</button>
-      <button id="loadLocalBtn">📂 Laden</button>
-    </div>
-    <div class="row">
-      <button id="publishBtn" class="primary">🚀 Publish (bald)</button>
-    </div>
+    <div class="sidebar-divider"></div>
 
-    <div class="status" id="statusText">Modus: Lokal (localStorage)</div>
+    <button class="tool-btn" data-tool="line" data-tooltip="Linie (L)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="19" x2="19" y2="5"/>
+      </svg>
+    </button>
+    <button class="tool-btn" data-tool="rect" data-tooltip="Rechteck (R)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+      </svg>
+    </button>
+    <button class="tool-btn" data-tool="circle" data-tooltip="Kreis (C)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+      </svg>
+    </button>
+
+    <div class="sidebar-divider"></div>
+
+    <button class="tool-btn" data-tool="move" data-tooltip="Verschieben (V)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="5 9 2 12 5 15"/>
+        <polyline points="9 5 12 2 15 5"/>
+        <polyline points="15 19 12 22 9 19"/>
+        <polyline points="19 9 22 12 19 15"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <line x1="12" y1="2" x2="12" y2="22"/>
+      </svg>
+    </button>
+
+    <div style="flex:1"></div>
+
+    <button class="tool-btn" data-tooltip="Einstellungen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
   </aside>
 
-  <!-- CANVAS -->
-  <main class="panel">
-    <div class="canvas-wrap">
+  <!-- ============ LEFT PANEL ============ -->
+  <aside class="left-panel">
+    <div class="panel-section">
+      <div class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 22a10 10 0 1 1 10-10c0 2-2 3-4 3h-2a2 2 0 0 0-2 2v2a3 3 0 0 1-2 3z"/></svg>
+        Farbe
+      </div>
+      <div class="color-preview" id="colorPreview">
+        <div class="color-hex" id="colorHex">#FF3D8B</div>
+      </div>
+      <div class="color-inputs">
+        <input type="text" class="color-input" id="hexInput" value="#FF3D8B" maxlength="7"/>
+        <input type="color" class="color-input" id="nativeColor" value="#ff3d8b" style="padding:2px;cursor:pointer"/>
+      </div>
+      <div class="palette" id="palette"></div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Pinsel
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Größe</span>
+        <input type="range" id="brushSize" min="1" max="10" value="1"/>
+        <span class="slider-value" id="brushSizeVal">1px</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Deckkraft</span>
+        <input type="range" id="opacity" min="10" max="100" value="100"/>
+        <span class="slider-value" id="opacityVal">100%</span>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        Canvas
+      </div>
+      <div class="size-presets" id="sizePresets">
+        <div class="size-preset" data-size="3"><strong>3×3</strong>Mini</div>
+        <div class="size-preset active" data-size="9"><strong>9×9</strong>Standard</div>
+        <div class="size-preset" data-size="16"><strong>16×16</strong>Klassik</div>
+        <div class="size-preset" data-size="18"><strong>18×18</strong>Groß</div>
+        <div class="size-preset" data-size="32"><strong>32×32</strong>XL</div>
+        <div class="size-preset" data-size="64"><strong>64×64</strong>HD</div>
+      </div>
+      <div class="toggle-row" style="margin-top:12px">
+        <span class="toggle-label">Raster anzeigen</span>
+        <div class="toggle on" id="gridToggle"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ CANVAS ============ -->
+  <main class="canvas-area">
+    <div class="canvas-toolbar">
+      <button class="tool-btn" data-action="undo" data-tooltip="Rückgängig (Ctrl+Z)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7v6h6"/>
+          <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+        </svg>
+      </button>
+      <button class="tool-btn" data-action="redo" data-tooltip="Wiederholen (Ctrl+Y)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 7v6h-6"/>
+          <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>
+        </svg>
+      </button>
+      <div style="width:1px;height:20px;background:var(--border-strong);margin:0 4px"></div>
+      <button class="tool-btn" data-action="clear" data-tooltip="Leeren">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6"/>
+          <path d="M14 11v6"/>
+          <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>
+        </svg>
+      </button>
+      <button class="tool-btn" data-action="export" data-tooltip="Exportieren (PNG)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="canvas-container" id="canvasContainer">
       <div id="canvas"></div>
     </div>
-    <div class="status" id="infoText">Klicke oder ziehe, um Pixel zu malen.</div>
+
+    <div class="coords" id="coords">
+      <span>0</span>, <span>0</span> · <span>0</span>/<span>0</span>
+    </div>
+
+    <div class="zoom-controls">
+      <button class="tool-btn" data-action="zoomOut">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          <line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+      </button>
+      <div class="zoom-value" id="zoomValue">100%</div>
+      <button class="tool-btn" data-action="zoomIn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          <line x1="11" y1="8" x2="11" y2="14"/>
+          <line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+      </button>
+      <button class="tool-btn" data-action="zoomReset">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+      </button>
+    </div>
   </main>
+
+  <!-- ============ RIGHT PANEL ============ -->
+  <aside class="right-panel">
+    <div class="panel-section">
+      <div class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        Ebenen
+      </div>
+      <div class="layers-list" id="layersList"></div>
+      <div class="layer-actions">
+        <button class="btn" id="addLayerBtn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Hinzufügen
+        </button>
+        <button class="btn" id="deleteLayerBtn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          </svg>
+          Löschen
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Verlauf
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Community
+      </div>
+      <div style="background:var(--grad-soft);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center">
+        <div style="font-size:13px;color:var(--text);margin-bottom:6px;font-weight:600">🚀 Bald verfügbar</div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.5">Teile deine Pixel Art mit der Community in Echtzeit via Firebase.</div>
+        <button class="btn primary" style="margin-top:12px;width:100%;justify-content:center">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+            <line x1="6" y1="1" x2="6" y2="4"/>
+            <line x1="10" y1="1" x2="10" y2="4"/>
+            <line x1="14" y1="1" x2="14" y2="4"/>
+          </svg>
+          Beitreten
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="footer-item">
+      <div class="status-dot saved" id="statusDot"></div>
+      <span id="statusText">Gespeichert</span>
+    </div>
+    <div class="footer-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+      <span id="canvasInfo">9 × 9 Pixel</span>
+    </div>
+    <div class="footer-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span id="timeInfo">00:00</span>
+    </div>
+    <div class="footer-spacer"></div>
+    <div class="footer-item">Pixlz v1.0 · Made with ♥</div>
+  </footer>
 
 </div>
 
-<footer>
-  Pixel Canvas · v0.1 · bereit für Firebase Firestore + Realtime DB
-</footer>
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle">Titel</h3>
+    <p id="modalText">Text</p>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancel">Abbrechen</button>
+      <button class="btn primary" id="modalConfirm">Bestätigen</button>
+    </div>
+  </div>
+</div>
 
 <script>
 /* =========================================================
-   PIXEL CANVAS – LOCAL VERSION
-   Später einfach die Funktionen saveToCloud() / loadFromCloud()
-   mit Firebase Firestore / Realtime DB verbinden.
+   PIXLZ – Pixel Art Studio
    ========================================================= */
 
 const state = {
   size: 9,
-  color: '#ff4d8d',
+  color: '#ff3d8b',
   tool: 'brush',
+  brushSize: 1,
+  opacity: 1,
   painting: false,
-  grid: [],          // 2D-Array mit Farben oder null
+  showGrid: true,
+  zoom: 1,
+  fileName: 'Unbenannt',
+  layers: [{ id: 1, name: 'Ebene 1', visible: true, data: null }],
+  activeLayer: 0,
   history: [],
   future: [],
-  nickname: 'Gast'
+  historyLabels: [],
+  startTime: Date.now()
 };
-
-const paletteColors = [
-  '#000000','#ffffff','#ff4d8d','#7b5cff','#4ade80','#ffd93d',
-  '#ff6b35','#06b6d4','#ec4899','#8b5cf6','#10b981','#f59e0b'
-];
 
 const $ = id => document.getElementById(id);
 const canvasEl = $('canvas');
 const paletteEl = $('palette');
 
-/* ---------- Palette aufbauen ---------- */
+const paletteColors = [
+  '#000000','#1a1a1a','#4a4a4a','#7a7a7a','#a0a0a0','#d0d0d0','#ffffff',
+  '#ff3d8b','#ff6b6b','#ff9f43','#ffd93d','#a3e635','#10b981','#06b6d4',
+  '#3b82f6','#8b5cf6','#d946ef','#ec4899','#f43f5e','#78350f','#14532d',
+  '#1e3a8a','#581c87','#831843','#00000000'
+];
+
+/* ---------- Palette ---------- */
 paletteColors.forEach(c => {
   const s = document.createElement('div');
-  s.className = 'swatch';
-  s.style.background = c;
+  s.className = 'swatch' + (c === '#00000000' ? ' transparent' : '');
+  if (c !== '#00000000') s.style.background = c;
   s.dataset.color = c;
   s.onclick = () => selectColor(c);
   paletteEl.appendChild(s);
@@ -283,184 +1276,495 @@ paletteColors.forEach(c => {
 
 function selectColor(c) {
   state.color = c;
-  $('colorPicker').value = c;
+  if (c !== '#00000000') {
+    $('hexInput').value = c.toUpperCase();
+    $('nativeColor').value = c.slice(0,7);
+    $('colorHex').textContent = c.toUpperCase();
+    $('colorPreview').style.background = c;
+  } else {
+    $('colorHex').textContent = 'TRANSPARENT';
+    $('colorPreview').style.background = 'linear-gradient(135deg,#ff3d8b,#8b5cf6,#06b6d4)';
+  }
   document.querySelectorAll('.swatch').forEach(s =>
     s.classList.toggle('selected', s.dataset.color === c));
 }
 selectColor(state.color);
-$('colorPicker').addEventListener('input', e => selectColor(e.target.value));
 
-/* ---------- Grid aufbauen ---------- */
+$('hexInput').addEventListener('input', e => {
+  const v = e.target.value;
+  if (/^#[0-9a-fA-F]{6}$/.test(v)) selectColor(v);
+});
+$('nativeColor').addEventListener('input', e => selectColor(e.target.value));
+
+/* ---------- Grid ---------- */
 function buildGrid(size) {
   state.size = size;
-  canvasEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+  const area = document.querySelector('.canvas-area');
+  const maxPx = Math.min(area.clientWidth - 80, area.clientHeight - 140, 640);
+  const cellPx = Math.max(4, Math.floor(maxPx / size));
+
+  canvasEl.style.gridTemplateColumns = `repeat(${size}, ${cellPx}px)`;
+  canvasEl.style.gap = state.showGrid ? '1px' : '0';
   canvasEl.innerHTML = '';
 
-  // Zellgröße dynamisch
-  const maxPx = Math.min(600, window.innerWidth - 320);
-  const cellPx = Math.floor(maxPx / size);
-  canvasEl.style.width = (cellPx * size + size + 8) + 'px';
-
-  state.grid = Array.from({length: size}, () => Array(size).fill(null));
+  const layer = state.layers[state.activeLayer];
+  if (!layer.data || layer.data.length !== size) {
+    layer.data = Array.from({length: size}, () => Array(size).fill(null));
+  }
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const cell = document.createElement('div');
       cell.className = 'cell';
-      cell.style.width = cell.style.height = cellPx + 'px';
       cell.dataset.x = x;
       cell.dataset.y = y;
+      const c = layer.data[y][x];
+      if (c) {
+        cell.classList.add('filled');
+        cell.style.color = c;
+      }
       cell.addEventListener('pointerdown', startPaint);
       cell.addEventListener('pointerenter', paint);
       cell.addEventListener('pointerup', endPaint);
+      cell.addEventListener('pointermove', updateCoords);
       canvasEl.appendChild(cell);
     }
   }
   document.addEventListener('pointerup', endPaint);
-  state.history = [];
-  state.future = [];
-  updateInfo();
+  $('canvasInfo').textContent = `${size} × ${size} Pixel`;
+  updateCoordsDisplay(0,0);
 }
 
-/* ---------- Malen ---------- */
+/* ---------- Painting ---------- */
+let lastCell = null;
 function startPaint(e) {
   state.painting = true;
+  lastCell = null;
   paint(e);
 }
 function paint(e) {
   if (!state.painting) return;
-  const {x, y} = e.target.dataset;
-  if (x === undefined) return;
-  setPixel(+x, +y, state.tool === 'brush' ? state.color : null);
+  const cell = e.target.closest('.cell');
+  if (!cell || cell === lastCell) return;
+  lastCell = cell;
+  const {x, y} = cell.dataset;
+  applyTool(+x, +y);
 }
-function endPaint() { state.painting = false; }
+function endPaint() {
+  if (state.painting) {
+    state.painting = false;
+    markUnsaved();
+  }
+}
+function updateCoords(e) {
+  const cell = e.target.closest('.cell');
+  if (!cell) return;
+  updateCoordsDisplay(+cell.dataset.x, +cell.dataset.y);
+}
+function updateCoordsDisplay(x, y) {
+  const filled = state.layers[state.activeLayer].data.flat().filter(c => c).length;
+  $('coords').innerHTML = `<span>${x}</span>, <span>${y}</span> · <span>${filled}</span>/<span>${state.size*state.size}</span>`;
+}
 
-function setPixel(x, y, color) {
-  if (state.grid[y][x] === color) return;
-  pushHistory();
-  state.grid[y][x] = color;
+function applyTool(x, y) {
+  const layer = state.layers[state.activeLayer];
+  const s = state.brushSize;
+  const half = Math.floor(s/2);
+  let changed = false;
+
+  if (state.tool === 'brush' || state.tool === 'eraser') {
+    pushHistory();
+    for (let dy = -half; dy < s-half; dy++) {
+      for (let dx = -half; dx < s-half; dx++) {
+        const nx = x+dx, ny = y+dy;
+        if (nx<0||ny<0||nx>=state.size||ny>=state.size) continue;
+        const newColor = state.tool === 'brush' ? state.color : null;
+        if (layer.data[ny][nx] !== newColor) {
+          layer.data[ny][nx] = newColor;
+          updateCellVisual(nx, ny, newColor);
+          changed = true;
+        }
+      }
+    }
+    if (changed) addHistoryLabel(state.tool === 'brush' ? 'Pinsel' : 'Radierer');
+  }
+  else if (state.tool === 'fill') {
+    floodFill(x, y, state.color);
+    addHistoryLabel('Füllen');
+  }
+  else if (state.tool === 'picker') {
+    const c = layer.data[y][x];
+    if (c) selectColor(c);
+    toast('Farbe aufgenommen', 'info');
+  }
+}
+
+function updateCellVisual(x, y, color) {
   const cell = canvasEl.querySelector(`[data-x="${x}"][data-y="${y}"]`);
-  cell.style.background = color || 'rgba(255,255,255,0.04)';
-  updateInfo();
+  if (!cell) return;
+  if (color) {
+    cell.classList.add('filled');
+    cell.style.color = color;
+  } else {
+    cell.classList.remove('filled');
+    cell.style.color = '';
+  }
 }
 
-/* ---------- Undo / Redo ---------- */
+function floodFill(x, y, newColor) {
+  const layer = state.layers[state.activeLayer];
+  const target = layer.data[y][x];
+  if (target === newColor) return;
+  pushHistory();
+  const stack = [[x,y]];
+  while (stack.length) {
+    const [cx,cy] = stack.pop();
+    if (cx<0||cy<0||cx>=state.size||cy>=state.size) continue;
+    if (layer.data[cy][cx] !== target) continue;
+    layer.data[cy][cx] = newColor;
+    updateCellVisual(cx, cy, newColor);
+    stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
+  }
+  addHistoryLabel('Füllen');
+}
+
+/* ---------- Tools ---------- */
+document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tool = btn.dataset.tool;
+    state.tool = tool;
+    document.querySelectorAll('.tool-btn[data-tool]').forEach(b =>
+      b.classList.toggle('active', b === btn));
+    canvasEl.style.cursor = tool === 'picker' ? 'crosshair' :
+                            tool === 'move' ? 'grab' : 'crosshair';
+  });
+});
+
+/* ---------- History ---------- */
 function pushHistory() {
-  state.history.push(JSON.parse(JSON.stringify(state.grid)));
+  const snap = JSON.parse(JSON.stringify(state.layers[state.activeLayer].data));
+  state.history.push(snap);
   if (state.history.length > 50) state.history.shift();
   state.future = [];
+  renderHistory();
+}
+function addHistoryLabel(label) {
+  state.historyLabels.push({ label, time: new Date().toLocaleTimeString('de-DE', {hour:'2-digit',minute:'2-digit'}) });
+  renderHistory();
 }
 function undo() {
   if (!state.history.length) return;
-  state.future.push(JSON.parse(JSON.stringify(state.grid)));
-  state.grid = state.history.pop();
+  state.future.push(JSON.parse(JSON.stringify(state.layers[state.activeLayer].data)));
+  state.layers[state.activeLayer].data = state.history.pop();
+  state.historyLabels.pop();
   renderGrid();
+  renderHistory();
+  toast('Rückgängig', 'info');
 }
 function redo() {
   if (!state.future.length) return;
-  state.history.push(JSON.parse(JSON.stringify(state.grid)));
-  state.grid = state.future.pop();
+  state.history.push(JSON.parse(JSON.stringify(state.layers[state.activeLayer].data)));
+  state.layers[state.activeLayer].data = state.future.pop();
+  state.historyLabels.push({ label: 'Wiederholt', time: new Date().toLocaleTimeString('de-DE', {hour:'2-digit',minute:'2-digit'}) });
   renderGrid();
+  renderHistory();
+  toast('Wiederholt', 'info');
 }
 function renderGrid() {
+  const layer = state.layers[state.activeLayer];
   for (let y = 0; y < state.size; y++) {
     for (let x = 0; x < state.size; x++) {
-      const c = state.grid[y][x];
-      const cell = canvasEl.querySelector(`[data-x="${x}"][data-y="${y}"]`);
-      cell.style.background = c || 'rgba(255,255,255,0.04)';
+      updateCellVisual(x, y, layer.data[y][x]);
     }
   }
 }
-
-/* ---------- Aktionen ---------- */
-$('sizeSelect').addEventListener('change', e => {
-  if (confirm('Größe ändern? Nicht gespeichertes geht verloren.')) {
-    buildGrid(+e.target.value);
-  } else {
-    e.target.value = state.size;
-  }
-});
-$('toolBrush').onclick = () => setTool('brush');
-$('toolEraser').onclick = () => setTool('eraser');
-function setTool(t) {
-  state.tool = t;
-  $('toolBrush').classList.toggle('active', t === 'brush');
-  $('toolEraser').classList.toggle('active', t === 'eraser');
+function renderHistory() {
+  const list = $('historyList');
+  list.innerHTML = '';
+  const total = state.history.length;
+  state.history.forEach((_, i) => {
+    const lbl = state.historyLabels[i] || { label: 'Aktion', time: '' };
+    const item = document.createElement('div');
+    item.className = 'history-item current';
+    item.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span style="flex:1">${lbl.label}</span><span style="color:var(--text-faint)">${lbl.time}</span>`;
+    list.appendChild(item);
+  });
+  state.future.forEach(() => {
+    const item = document.createElement('div');
+    item.className = 'history-item future';
+    item.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/></svg><span>—</span>`;
+    list.appendChild(item);
+  });
+  list.scrollTop = list.scrollHeight;
 }
-$('undoBtn').onclick = undo;
-$('redoBtn').onclick = redo;
-$('clearBtn').onclick = () => {
-  if (confirm('Wirklich alles löschen?')) {
-    pushHistory();
-    state.grid = Array.from({length: state.size}, () => Array(state.size).fill(null));
-    renderGrid();
-  }
-};
 
-/* ---------- Export als PNG ---------- */
-$('exportBtn').onclick = () => {
-  const cellPx = 40;
+/* ---------- Actions ---------- */
+document.querySelectorAll('[data-action]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const a = btn.dataset.action;
+    if (a === 'undo') undo();
+    if (a === 'redo') redo();
+    if (a === 'clear') clearCanvas();
+    if (a === 'export') exportPNG();
+    if (a === 'zoomIn') setZoom(state.zoom * 1.25);
+    if (a === 'zoomOut') setZoom(state.zoom / 1.25);
+    if (a === 'zoomReset') setZoom(1);
+  });
+});
+
+function clearCanvas() {
+  showModal('Canvas leeren?', 'Alle Pixel auf dieser Ebene werden gelöscht. Diese Aktion kann rückgängig gemacht werden.', () => {
+    pushHistory();
+    state.layers[state.activeLayer].data = Array.from({length: state.size}, () => Array(state.size).fill(null));
+    renderGrid();
+    addHistoryLabel('Gelöscht');
+    toast('Canvas geleert', 'success');
+  });
+}
+
+function exportPNG() {
+  const scale = Math.max(1, Math.floor(400 / state.size));
   const c = document.createElement('canvas');
-  c.width = state.size * cellPx;
-  c.height = state.size * cellPx;
+  c.width = state.size * scale;
+  c.height = state.size * scale;
   const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const layer = state.layers[state.activeLayer];
   for (let y = 0; y < state.size; y++) {
     for (let x = 0; x < state.size; x++) {
-      ctx.fillStyle = state.grid[y][x] || '#222';
-      ctx.fillRect(x*cellPx, y*cellPx, cellPx, cellPx);
+      const color = layer.data[y][x];
+      if (color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x*scale, y*scale, scale, scale);
+      }
     }
   }
   const a = document.createElement('a');
-  a.download = `pixel-${state.nickname}-${Date.now()}.png`;
+  a.download = `pixlz-${state.fileName}-${Date.now()}.png`;
   a.href = c.toDataURL();
   a.click();
-};
+  toast('PNG exportiert!', 'success');
+}
 
-/* ---------- Lokales Speichern ---------- */
-$('saveLocalBtn').onclick = () => {
+/* ---------- Zoom ---------- */
+function setZoom(z) {
+  state.zoom = Math.max(0.25, Math.min(4, z));
+  $('canvasContainer').style.transform = `scale(${state.zoom})`;
+  $('zoomValue').textContent = Math.round(state.zoom * 100) + '%';
+}
+
+/* ---------- Sliders ---------- */
+$('brushSize').addEventListener('input', e => {
+  state.brushSize = +e.target.value;
+  $('brushSizeVal').textContent = state.brushSize + 'px';
+});
+$('opacity').addEventListener('input', e => {
+  state.opacity = +e.target.value / 100;
+  $('opacityVal').textContent = e.target.value + '%';
+});
+
+/* ---------- Grid Toggle ---------- */
+$('gridToggle').addEventListener('click', () => {
+  state.showGrid = !state.showGrid;
+  $('gridToggle').classList.toggle('on', state.showGrid);
+  canvasEl.classList.toggle('no-grid', !state.showGrid);
+  canvasEl.style.gap = state.showGrid ? '1px' : '0';
+});
+
+/* ---------- Size Presets ---------- */
+document.querySelectorAll('.size-preset').forEach(p => {
+  p.addEventListener('click', () => {
+    const size = +p.dataset.size;
+    if (size === state.size) return;
+    showModal(`Canvas auf ${size}×${size} ändern?`, 'Nicht gespeichertes geht verloren.', () => {
+      state.layers = [{ id: 1, name: 'Ebene 1', visible: true, data: null }];
+      state.activeLayer = 0;
+      state.history = [];
+      state.future = [];
+      state.historyLabels = [];
+      document.querySelectorAll('.size-preset').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      buildGrid(size);
+      renderLayers();
+      renderHistory();
+      toast(`Canvas: ${size}×${size}`, 'success');
+    });
+  });
+});
+
+/* ---------- Layers ---------- */
+function renderLayers() {
+  const list = $('layersList');
+  list.innerHTML = '';
+  state.layers.forEach((layer, i) => {
+    const item = document.createElement('div');
+    item.className = 'layer-item' + (i === state.activeLayer ? ' active' : '');
+    item.innerHTML = `
+      <canvas class="layer-thumb" width="16" height="16"></canvas>
+      <div class="layer-name">${layer.name}</div>
+      <div class="layer-visibility ${layer.visible ? '' : 'hidden'}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          ${layer.visible
+            ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+            : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+          }
+        </svg>
+      </div>
+    `;
+    item.addEventListener('click', () => {
+      state.activeLayer = i;
+      renderLayers();
+      renderGrid();
+    });
+    item.querySelector('.layer-visibility').addEventListener('click', e => {
+      e.stopPropagation();
+      layer.visible = !layer.visible;
+      renderLayers();
+    });
+    list.appendChild(item);
+
+    // Mini thumb
+    const thumb = item.querySelector('canvas');
+    const tctx = thumb.getContext('2d');
+    tctx.imageSmoothingEnabled = false;
+    for (let y = 0; y < state.size; y++) {
+      for (let x = 0; x < state.size; x++) {
+        const c = layer.data[y][x];
+        if (c) {
+          tctx.fillStyle = c;
+          tctx.fillRect(Math.floor(x*16/state.size), Math.floor(y*16/state.size),
+                        Math.ceil(16/state.size), Math.ceil(16/state.size));
+        }
+      }
+    }
+  });
+}
+
+$('addLayerBtn').addEventListener('click', () => {
+  state.layers.push({
+    id: Date.now(),
+    name: `Ebene ${state.layers.length + 1}`,
+    visible: true,
+    data: Array.from({length: state.size}, () => Array(state.size).fill(null))
+  });
+  state.activeLayer = state.layers.length - 1;
+  renderLayers();
+  toast('Ebene hinzugefügt', 'success');
+});
+
+$('deleteLayerBtn').addEventListener('click', () => {
+  if (state.layers.length <= 1) return toast('Mindestens eine Ebene', 'warning');
+  state.layers.splice(state.activeLayer, 1);
+  state.activeLayer = Math.min(state.activeLayer, state.layers.length - 1);
+  renderLayers();
+  renderGrid();
+  toast('Ebene gelöscht', 'info');
+});
+
+/* ---------- Save / Load ---------- */
+$('saveBtn').addEventListener('click', () => {
   const data = {
-    nickname: state.nickname,
+    fileName: state.fileName,
     size: state.size,
-    grid: state.grid,
+    layers: state.layers,
+    activeLayer: state.activeLayer,
     savedAt: new Date().toISOString()
   };
-  localStorage.setItem('pixelCanvas', JSON.stringify(data));
-  flash('💾 Lokal gespeichert!');
-};
-$('loadLocalBtn').onclick = () => {
-  const raw = localStorage.getItem('pixelCanvas');
-  if (!raw) return flash('⚠️ Nichts gespeichert.');
-  const data = JSON.parse(raw);
-  state.nickname = data.nickname || 'Gast';
-  $('nickname').value = state.nickname;
-  buildGrid(data.size);
-  state.grid = data.grid;
-  renderGrid();
-  flash('📂 Geladen!');
-};
+  localStorage.setItem('pixlz-project', JSON.stringify(data));
+  markSaved();
+  toast('Projekt gespeichert', 'success');
+});
 
-/* ---------- Publish-Platzhalter (Firebase kommt hier rein) ---------- */
-$('publishBtn').onclick = async () => {
-  state.nickname = $('nickname').value.trim() || 'Gast';
-  flash('🚀 Publish-Funktion kommt mit Firebase-Integration...');
-  // TODO: saveToCloud({ nickname, size, grid, timestamp })
-};
+$('shareBtn').addEventListener('click', () => {
+  toast('Community-Feature kommt bald!', 'info');
+});
 
-/* ---------- UI-Helfer ---------- */
-function flash(msg) {
-  $('statusText').textContent = msg;
-  setTimeout(() => updateInfo(), 2000);
+function markSaved() {
+  $('statusDot').className = 'status-dot saved';
+  $('statusText').textContent = 'Gespeichert';
 }
-function updateInfo() {
-  const filled = state.grid.flat().filter(c => c).length;
-  const total = state.size * state.size;
-  $('infoText').textContent =
-    `${state.size}×${state.size} · ${filled}/${total} Pixel · Tool: ${state.tool}`;
+function markUnsaved() {
+  $('statusDot').className = 'status-dot unsaved';
+  $('statusText').textContent = 'Ungespeicherte Änderungen';
 }
 
-/* ---------- Start ---------- */
+$('fileName').addEventListener('input', e => {
+  state.fileName = e.target.value || 'Unbenannt';
+  markUnsaved();
+});
+
+/* ---------- Keyboard Shortcuts ---------- */
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.ctrlKey || e.metaKey) {
+    if (e.key === 'z') { e.preventDefault(); undo(); }
+    if (e.key === 'y') { e.preventDefault(); redo(); }
+    if (e.key === 's') { e.preventDefault(); $('saveBtn').click(); }
+  }
+  const keyMap = { b:'brush', e:'eraser', g:'fill', i:'picker', l:'line', r:'rect', c:'circle', v:'move' };
+  if (keyMap[e.key]) {
+    document.querySelector(`[data-tool="${keyMap[e.key]}"]`)?.click();
+  }
+});
+
+/* ---------- Ripple Effect ---------- */
+document.querySelectorAll('.btn, .tool-btn, .swatch, .size-preset').forEach(el => {
+  el.addEventListener('click', function(e) {
+    const r = document.createElement('span');
+    r.className = 'ripple';
+    const rect = this.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    r.style.width = r.style.height = size + 'px';
+    r.style.left = (e.clientX - rect.left - size/2) + 'px';
+    r.style.top = (e.clientY - rect.top - size/2) + 'px';
+    this.appendChild(r);
+    setTimeout(() => r.remove(), 600);
+  });
+});
+
+/* ---------- Toast ---------- */
+function toast(msg, type = 'info') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = {
+    success: '<polyline points="20 6 9 17 4 12"/>',
+    info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+    warning: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+  };
+  t.innerHTML = `<div class="toast-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[type]}</svg></div><span>${msg}</span>`;
+  $('toastContainer').appendChild(t);
+  setTimeout(() => {
+    t.classList.add('out');
+    setTimeout(() => t.remove(), 300);
+  }, 2500);
+}
+
+/* ---------- Modal ---------- */
+let modalCallback = null;
+function showModal(title, text, onConfirm) {
+  $('modalTitle').textContent = title;
+  $('modalText').textContent = text;
+  modalCallback = onConfirm;
+  $('modal').classList.add('show');
+}
+$('modalCancel').addEventListener('click', () => $('modal').classList.remove('show'));
+$('modalConfirm').addEventListener('click', () => {
+  $('modal').classList.remove('show');
+  if (modalCallback) modalCallback();
+});
+
+/* ---------- Time ---------- */
+setInterval(() => {
+  const s = Math.floor((Date.now() - state.startTime) / 1000);
+  const m = Math.floor(s / 60);
+  $('timeInfo').textContent = `${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}, 1000);
+
+/* ---------- Init ---------- */
 buildGrid(state.size);
-updateInfo();
+renderLayers();
+renderHistory();
+toast('Willkommen bei Pixlz ✨', 'success');
 </script>
 </body>
 </html>
